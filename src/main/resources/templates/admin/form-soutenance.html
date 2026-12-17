@@ -1,10 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Planifier une soutenance')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Planifier une soutenance</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="card">
+        <p class="muted">L'encadrant du sujet est rattaché automatiquement au jury. Un enseignant ne peut avoir qu'un seul rôle
+            dans le jury ni être dans deux jurys au même créneau (durée : 1 h) ; une salle ne peut pas être doublée.</p>
+        <form th:action="@{/admin/soutenances/sauvegarder}" th:object="${soutenanceForm}" method="post">
+            <label>Sujet (encadré, sans soutenance)</label>
+            <select th:field="*{sujetId}">
+                <option value="">-- choisir --</option>
+                <option th:each="s : ${sujets}" th:value="${s.id}"
+                        th:text="${s.titre + ' — ' + s.etudiantsNoms + ' (encadrant : ' + s.encadrant.nom + ')'}"></option>
+            </select>
+            <span class="err" th:if="${#fields.hasErrors('sujetId')}" th:errors="*{sujetId}"></span>
 
+            <label>Date</label>
+            <input type="date" th:field="*{date}" />
+            <span class="err" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></span>
+
+            <label>Heure</label>
+            <input type="time" th:field="*{heure}" />
+            <span class="err" th:if="${#fields.hasErrors('heure')}" th:errors="*{heure}"></span>
+
+            <label>Salle</label>
+            <input type="text" th:field="*{salle}" />
+            <span class="err" th:if="${#fields.hasErrors('salle')}" th:errors="*{salle}"></span>
+
+            <label>Président</label>
+            <select th:field="*{presidentId}">
+                <option value="">-- choisir --</option>
+                <option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nom}"></option>
+            </select>
+            <span class="err" th:if="${#fields.hasErrors('presidentId')}" th:errors="*{presidentId}"></span>
+
+            <label>Rapporteur</label>
+            <select th:field="*{rapporteurId}">
+                <option value="">-- choisir --</option>
+                <option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nom}"></option>
+            </select>
+            <span class="err" th:if="${#fields.hasErrors('rapporteurId')}" th:errors="*{rapporteurId}"></span>
+
+            <label>Autre membre (facultatif)</label>
+            <select th:field="*{autreMembreId}">
+                <option value="">-- aucun --</option>
+                <option th:each="e : ${enseignants}" th:value="${e.id}" th:text="${e.nom}"></option>
+            </select>
+
+            <br><br>
+            <button type="submit">Planifier</button>
+            <a th:href="@{/admin/soutenances}">Annuler</a>
+        </form>
+    </div>
+</div>
 </body>
 </html>

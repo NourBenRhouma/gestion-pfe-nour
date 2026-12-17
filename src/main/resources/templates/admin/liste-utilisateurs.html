@@ -1,10 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Utilisateurs')}"></head>
 <body>
-
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Utilisateurs</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p><a class="btn" th:href="@{/admin/utilisateurs/nouveau}">+ Créer un enseignant / administrateur</a></p>
+    <table>
+        <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Filière / Niveau</th><th>Quota PFE</th><th>Actions</th></tr>
+        <tr th:each="u : ${utilisateurs}">
+            <td th:text="${u.nom}"></td>
+            <td th:text="${u.email}"></td>
+            <td><span class="badge" th:text="${u.role}"></span></td>
+            <td th:text="${u.role.name() == 'ETUDIANT'} ? ${u.filiere + ' / ' + u.niveau} : '-'"></td>
+            <td>
+                <form th:if="${u.role.name() == 'ENSEIGNANT'}" th:action="@{/admin/utilisateurs/{id}/quota(id=${u.id})}" method="post">
+                    <input type="number" name="quota" min="1" th:value="${u.quotaMax}" style="width:70px" />
+                    <button class="small" type="submit">OK</button>
+                </form>
+                <span th:if="${u.role.name() != 'ENSEIGNANT'}">-</span>
+            </td>
+            <td>
+                <form th:action="@{/admin/utilisateurs/{id}/supprimer(id=${u.id})}" method="post"
+                      onsubmit="return confirm('Supprimer cet utilisateur ?');">
+                    <button class="small danger" type="submit">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
 </body>
 </html>

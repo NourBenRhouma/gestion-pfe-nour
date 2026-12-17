@@ -1,10 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Déposer un sujet')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Déposer un sujet de PFE</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="card">
+        <form th:action="@{/etudiant/deposer}" th:object="${sujetForm}" method="post">
+            <label>Titre</label>
+            <input type="text" th:field="*{titre}" />
+            <span class="err" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}"></span>
 
+            <label>Description</label>
+            <textarea th:field="*{description}"></textarea>
+            <span class="err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+
+            <label>Technologies</label>
+            <input type="text" th:field="*{technologies}" />
+            <span class="err" th:if="${#fields.hasErrors('technologies')}" th:errors="*{technologies}"></span>
+
+            <label>Entreprise d'accueil</label>
+            <input type="text" th:field="*{entreprise}" />
+            <span class="err" th:if="${#fields.hasErrors('entreprise')}" th:errors="*{entreprise}"></span>
+
+            <label>Encadrant professionnel (facultatif)</label>
+            <input type="text" th:field="*{encadrantProfessionnel}" />
+
+            <div th:if="${licence}">
+                <label>Matricule de votre binôme (obligatoire en licence)</label>
+                <input type="text" th:field="*{matriculeBinome}" />
+                <p class="muted">Votre binôme devra confirmer sur la plateforme.</p>
+            </div>
+            <p th:unless="${licence}" class="muted">Étudiant ingénieur : le PFE se fait seul (monôme).</p>
+
+            <br>
+            <button type="submit">Déposer</button>
+            <a th:href="@{/dashboard}">Annuler</a>
+        </form>
+    </div>
+</div>
 </body>
 </html>

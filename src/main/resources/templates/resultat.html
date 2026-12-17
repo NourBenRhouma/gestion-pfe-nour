@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Résultat')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Résultat de la soutenance</h2>
+    <div class="card">
+        <p><strong>Sujet :</strong> <span th:text="${soutenance.sujet.titre}"></span></p>
+        <p><strong>Étudiant(s) :</strong> <span th:text="${soutenance.sujet.etudiantsNoms}"></span></p>
+        <p><strong>Date :</strong> <span th:text="${soutenance.date}"></span> à <span th:text="${soutenance.heure}"></span>
+            - salle <span th:text="${soutenance.salle}"></span></p>
+        <p><strong>Jury :</strong></p>
+        <ul>
+            <li>Encadrant : <span th:text="${soutenance.encadrant.nom}"></span></li>
+            <li>Président : <span th:text="${soutenance.president.nom}"></span></li>
+            <li>Rapporteur : <span th:text="${soutenance.rapporteur.nom}"></span></li>
+            <li th:if="${soutenance.autreMembre != null}">Membre : <span th:text="${soutenance.autreMembre.nom}"></span></li>
+        </ul>
+        <hr>
+        <div th:if="${soutenance.note != null}">
+            <p><strong>Note :</strong> <span th:text="${soutenance.note} + ' / 20'"></span></p>
+            <p><strong>Mention :</strong> <span th:text="${soutenance.mention}"></span></p>
+            <p><strong>Remarques du jury :</strong> <span th:text="${soutenance.remarques != null && !soutenance.remarques.isBlank() ? soutenance.remarques : '-'}"></span></p>
+        </div>
+        <p th:if="${soutenance.note == null}" class="muted">Le résultat n'a pas encore été publié.</p>
+    </div>
+    <a th:href="@{/dashboard}">Retour</a>
+</div>
+</body>
+</html>

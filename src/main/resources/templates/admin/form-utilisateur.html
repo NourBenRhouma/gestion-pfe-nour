@@ -1,10 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouvel utilisateur')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Créer un enseignant ou un administrateur</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="card">
+        <form th:action="@{/admin/utilisateurs/sauvegarder}" th:object="${utilisateurAdminForm}" method="post">
+            <label>Nom</label>
+            <input type="text" th:field="*{nom}" />
+            <span class="err" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></span>
 
+            <label>Email</label>
+            <input type="email" th:field="*{email}" />
+            <span class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+
+            <label>Mot de passe</label>
+            <input type="password" th:field="*{motDePasse}" />
+            <span class="err" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></span>
+
+            <label>Rôle</label>
+            <select th:field="*{role}">
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+            </select>
+
+            <label>Nombre maximum de PFE encadrables (enseignant)</label>
+            <input type="number" min="0" th:field="*{quotaMax}" />
+            <span class="err" th:if="${#fields.hasErrors('quotaMax')}" th:errors="*{quotaMax}"></span>
+
+            <br><br>
+            <button type="submit">Enregistrer</button>
+            <a th:href="@{/admin/utilisateurs}">Annuler</a>
+        </form>
+    </div>
+</div>
 </body>
 </html>

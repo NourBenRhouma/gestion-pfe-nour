@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' - Gestion PFE'">Gestion PFE</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Menu conditionnel selon le rôle (les liens ne sont qu'un confort : l'accès est contrôlé côté serveur) -->
+<nav th:fragment="menu" class="navbar" th:if="${role != null}">
+    <span class="brand">Gestion PFE</span>
+    <a th:href="@{/dashboard}">Accueil</a>
+    <th:block th:if="${role == 'ADMINISTRATEUR'}">
+        <a th:href="@{/admin/utilisateurs}">Utilisateurs</a>
+        <a th:href="@{/admin/sujets}">Sujets</a>
+        <a th:href="@{/admin/soutenances}">Soutenances</a>
+    </th:block>
+    <th:block th:if="${role == 'ENSEIGNANT'}">
+        <a th:href="@{/enseignant/sujets}">Sujets disponibles</a>
+    </th:block>
+    <th:block th:if="${role == 'ETUDIANT'}">
+        <a th:href="@{/etudiant/deposer}">Déposer un sujet</a>
+    </th:block>
+    <span class="spacer"></span>
+    <span><span th:text="${nomUtilisateur}">Utilisateur</span> (<span th:text="${role}"></span>)</span>
+    <form th:action="@{/logout}" method="post" style="display:inline">
+        <button type="submit" class="link">Déconnexion</button>
+    </form>
+</nav>
+
+<div th:fragment="messages">
+    <p class="alert error" th:if="${erreur}" th:text="${erreur}"></p>
+    <p class="alert ok" th:if="${succes}" th:text="${succes}"></p>
+</div>
+
+<!-- Pagination : baseUrl = '/admin/sujets', qs = filtres déjà encodés -->
+<div th:fragment="pagination(page, baseUrl, qs)" class="pagination" th:if="${page.totalPages > 1}">
+    <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+        <a th:if="${i != page.number}" th:href="${baseUrl + '?' + qs + '&page=' + i}" th:text="${i + 1}">1</a>
+        <strong th:if="${i == page.number}" th:text="${i + 1}">1</strong>
+    </span>
+</div>
+
+<!-- Tri dynamique (champ + sens) -->
+<th:block th:fragment="tri">
+    <div>
+        <label>Trier par</label>
+        <select name="sort">
+            <option value="id" th:selected="${sort == 'id'}">Date de dépôt</option>
+            <option value="titre" th:selected="${sort == 'titre'}">Titre</option>
+            <option value="entreprise" th:selected="${sort == 'entreprise'}">Entreprise</option>
+            <option value="statut" th:selected="${sort == 'statut'}">Statut</option>
+            <option value="anneeUniversitaire" th:selected="${sort == 'anneeUniversitaire'}">Année</option>
+        </select>
+    </div>
+    <div>
+        <label>Ordre</label>
+        <select name="dir">
+            <option value="asc" th:selected="${dir == 'asc'}">Croissant</option>
+            <option value="desc" th:selected="${dir == 'desc'}">Décroissant</option>
+        </select>
+    </div>
+    <div>
+        <label>Par page</label>
+        <select name="size">
+            <option value="5" th:selected="${size == 5}">5</option>
+            <option value="10" th:selected="${size == 10}">10</option>
+            <option value="20" th:selected="${size == 20}">20</option>
+            <option value="50" th:selected="${size == 50}">50</option>
+        </select>
+    </div>
+</th:block>
+</body>
+</html>

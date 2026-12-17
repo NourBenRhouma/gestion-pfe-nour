@@ -1,10 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sujets disponibles')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Sujets disponibles (validés, sans encadrant)</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p>Places restantes : <strong th:text="${placesRestantes}">0</strong> / <span th:text="${quotaMax}">0</span></p>
 
+    <form th:action="@{/enseignant/sujets}" method="get" class="filters">
+        <div><label>Filière</label><input type="text" name="filiere" th:value="${filiere}" /></div>
+        <div><label>Entreprise</label><input type="text" name="entreprise" th:value="${entreprise}" /></div>
+        <div><label>Année univ.</label><input type="text" name="annee" th:value="${annee}" /></div>
+        <th:block th:replace="~{fragments/layout :: tri}"></th:block>
+        <div><button type="submit">Filtrer</button></div>
+    </form>
+
+    <table>
+        <tr><th>Titre</th><th>Description</th><th>Technologies</th><th>Entreprise</th><th>Étudiant(s)</th><th>Action</th></tr>
+        <tr th:each="s : ${page.content}">
+            <td th:text="${s.titre}"></td>
+            <td th:text="${s.description}"></td>
+            <td th:text="${s.technologies}"></td>
+            <td th:text="${s.entreprise}"></td>
+            <td><span th:text="${s.etudiantsNoms}"></span><br><span class="muted" th:text="${s.etudiant.filiere}"></span></td>
+            <td>
+                <form th:action="@{/enseignant/choisir/{id}(id=${s.id})}" method="post">
+                    <button class="small" type="submit" th:disabled="${placesRestantes == 0}">Encadrer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${page.empty}"><td colspan="6">Aucun sujet disponible.</td></tr>
+    </table>
+    <div th:replace="~{fragments/layout :: pagination(${page}, '/enseignant/sujets', ${qs})}"></div>
+</div>
 </body>
 </html>

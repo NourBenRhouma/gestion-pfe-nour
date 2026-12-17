@@ -1,10 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord enseignant')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Bienvenue <span th:text="${moi.nom}"></span></h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
 
+    <div class="cards">
+        <div class="stat"><div class="n" th:text="${#lists.size(encadres)}">0</div>PFE encadrés</div>
+        <div class="stat"><div class="n" th:text="${moi.quotaMax}">0</div>Quota maximum</div>
+        <div class="stat"><div class="n" th:text="${placesRestantes}">0</div>Places restantes</div>
+    </div>
+    <p><a class="btn" th:href="@{/enseignant/sujets}">Voir les sujets disponibles</a></p>
+
+    <div class="card">
+        <h3>Mes PFE encadrés</h3>
+        <p class="muted">Désistement possible jusqu'au <span th:text="${dateLimite}"></span>, tant qu'aucune soutenance n'est planifiée.</p>
+        <table>
+            <tr><th>Sujet</th><th>Étudiant(s)</th><th>Entreprise</th><th>Statut</th><th>Action</th></tr>
+            <tr th:each="s : ${encadres}">
+                <td th:text="${s.titre}"></td>
+                <td th:text="${s.etudiantsNoms}"></td>
+                <td th:text="${s.entreprise}"></td>
+                <td><span class="badge" th:text="${s.statut.label}"></span></td>
+                <td>
+                    <form th:if="${desistementOuvert && s.statut.name() == 'ENCADRE'}"
+                          th:action="@{/enseignant/desister/{id}(id=${s.id})}" method="post"
+                          onsubmit="return confirm('Se désister de ce sujet ?');">
+                        <button class="small danger" type="submit">Se désister</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(encadres)}"><td colspan="5">Aucun PFE encadré.</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Mes soutenances (membre du jury)</h3>
+        <table>
+            <tr><th>Date</th><th>Heure</th><th>Salle</th><th>Sujet</th><th>Mon rôle</th><th>Résultat</th></tr>
+            <tr th:each="s : ${jurys}">
+                <td th:text="${s.date}"></td>
+                <td th:text="${s.heure}"></td>
+                <td th:text="${s.salle}"></td>
+                <td th:text="${s.sujet.titre}"></td>
+                <td><span class="badge" th:text="${s.roleDe(moi)}"></span></td>
+                <td>
+                    <a th:if="${s.note != null}" th:href="@{/soutenances/{id}/resultat(id=${s.id})}">Consulter</a>
+                    <span th:if="${s.note == null}" class="muted">Non publié</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(jurys)}"><td colspan="6">Aucune soutenance.</td></tr>
+        </table>
+    </div>
+</div>
 </body>
 </html>

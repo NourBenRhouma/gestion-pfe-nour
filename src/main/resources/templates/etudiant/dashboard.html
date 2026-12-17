@@ -1,10 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon PFE')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Mon PFE</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
 
+    <div class="card" th:if="${!#lists.isEmpty(invitations)}">
+        <h3>Invitations de binôme en attente</h3>
+        <div th:each="inv : ${invitations}">
+            <p><strong th:text="${inv.etudiant.nom}"></strong> vous propose de faire le PFE
+                « <span th:text="${inv.titre}"></span> » ensemble (entreprise : <span th:text="${inv.entreprise}"></span>).</p>
+            <form th:action="@{/etudiant/binome/{id}/confirmer(id=${inv.id})}" method="post" style="display:inline">
+                <button type="submit">Confirmer</button>
+            </form>
+            <form th:action="@{/etudiant/binome/{id}/refuser(id=${inv.id})}" method="post" style="display:inline"
+                  onsubmit="return confirm('Refuser supprimera le sujet. Continuer ?');">
+                <button class="danger" type="submit">Refuser</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" th:if="${pfe == null}">
+        <p>Vous n'avez pas encore de PFE.</p>
+        <a class="btn" th:if="${#lists.isEmpty(invitations)}" th:href="@{/etudiant/deposer}">Déposer un sujet</a>
+    </div>
+
+    <div class="card" th:if="${pfe != null}">
+        <h3 th:text="${pfe.titre}"></h3>
+        <p><strong>Statut :</strong> <span class="badge" th:text="${pfe.statut.label}"></span></p>
+        <p><strong>Entreprise :</strong> <span th:text="${pfe.entreprise}"></span></p>
+        <p><strong>Étudiant(s) :</strong> <span th:text="${pfe.etudiantsNoms}"></span>
+            <span class="muted" th:if="${pfe.etudiant2 != null && !pfe.binomeConfirme}">(binôme en attente de confirmation)</span></p>
+        <p><strong>Encadrant :</strong> <span th:text="${pfe.encadrant != null ? pfe.encadrant.nom : 'Pas encore d''encadrant'}"></span></p>
+        <p><strong>Année :</strong> <span th:text="${pfe.anneeUniversitaire}"></span></p>
+
+        <div th:if="${soutenance != null}">
+            <p><strong>Soutenance :</strong> <span th:text="${soutenance.date}"></span> à <span th:text="${soutenance.heure}"></span>
+                - salle <span th:text="${soutenance.salle}"></span></p>
+        </div>
+
+        <div th:if="${resultat != null}">
+            <hr>
+            <p><strong>Résultat :</strong> <span th:text="${resultat.note + ' / 20 - ' + resultat.mention}"></span></p>
+            <a th:href="@{/soutenances/{id}/resultat(id=${resultat.id})}">Voir le détail et les remarques du jury</a>
+        </div>
+    </div>
+</div>
 </body>
 </html>

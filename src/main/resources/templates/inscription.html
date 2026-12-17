@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscription')}"></head>
+<body>
+<div class="container center">
+    <div class="card">
+        <h2>Inscription étudiant</h2>
+        <div th:replace="~{fragments/layout :: messages}"></div>
+        <form th:action="@{/inscription}" th:object="${inscriptionForm}" method="post">
+            <label>Nom complet</label>
+            <input type="text" th:field="*{nom}" />
+            <span class="err" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></span>
+
+            <label>Email</label>
+            <input type="email" th:field="*{email}" />
+            <span class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+
+            <label>Matricule</label>
+            <input type="text" th:field="*{matricule}" />
+            <span class="err" th:if="${#fields.hasErrors('matricule')}" th:errors="*{matricule}"></span>
+
+            <label>Filière</label>
+            <input type="text" th:field="*{filiere}" />
+            <span class="err" th:if="${#fields.hasErrors('filiere')}" th:errors="*{filiere}"></span>
+
+            <label>Niveau</label>
+            <select th:field="*{niveau}">
+                <option value="">-- choisir --</option>
+                <option th:each="n : ${niveaux}" th:value="${n}" th:text="${n.label}"></option>
+            </select>
+            <span class="err" th:if="${#fields.hasErrors('niveau')}" th:errors="*{niveau}"></span>
+
+            <label>Mot de passe</label>
+            <input type="password" th:field="*{motDePasse}" />
+            <span class="err" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></span>
+
+            <label>Confirmer le mot de passe</label>
+            <input type="password" th:field="*{confirmation}" />
+            <span class="err" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}"></span>
+
+            <br><br>
+            <button type="submit">S'inscrire</button>
+        </form>
+        <p class="muted"><a th:href="@{/login}">Retour à la connexion</a></p>
+    </div>
+</div>
+</body>
+</html>

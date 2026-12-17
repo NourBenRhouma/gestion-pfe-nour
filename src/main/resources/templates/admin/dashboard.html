@@ -1,10 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord administrateur')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Tableau de bord administrateur</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
 
+    <div class="cards">
+        <div class="stat"><div class="n" th:text="${total}">0</div>Sujets</div>
+        <div class="stat"><div class="n" th:text="${nbDeposes}">0</div>Déposés</div>
+        <div class="stat"><div class="n" th:text="${nbValides}">0</div>Validés</div>
+        <div class="stat"><div class="n" th:text="${nbEncadres}">0</div>Encadrés</div>
+        <div class="stat"><div class="n" th:text="${nbPlanifies}">0</div>Soutenance planifiée</div>
+        <div class="stat"><div class="n" th:text="${nbSoutenus}">0</div>Soutenus</div>
+        <div class="stat"><div class="n" th:text="${nbSansEncadrant}">0</div>Sans encadrant</div>
+    </div>
+
+    <div class="cards">
+        <div class="stat"><div class="n" th:text="${nbSoutenancesPlanifiees}">0</div>Soutenances planifiées</div>
+        <div class="stat"><div class="n" th:text="${nbNonPlanifiees}">0</div>Encadrés non planifiés</div>
+        <div class="stat"><div class="n" th:text="${moyenne != null ? moyenne : '-'}">-</div>Moyenne des notes</div>
+    </div>
+
+    <div class="card">
+        <h3>Charge d'encadrement par enseignant</h3>
+        <table>
+            <tr><th>Enseignant</th><th>Encadrés</th><th>Quota</th><th>Places restantes</th></tr>
+            <tr th:each="c : ${charges}">
+                <td th:text="${c.nom}"></td>
+                <td th:text="${c.encadres}"></td>
+                <td th:text="${c.quota}"></td>
+                <td th:text="${c.quota - c.encadres}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(charges)}"><td colspan="4">Aucun enseignant.</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Synthèse des résultats</h3>
+        <table>
+            <tr><th>Mention</th><th>Nombre</th></tr>
+            <tr th:each="i : ${#numbers.sequence(0, mentionLabels.size() - 1)}">
+                <td th:text="${mentionLabels[i]}"></td>
+                <td th:text="${mentionValeurs[i]}"></td>
+            </tr>
+        </table>
+        <p>
+            <a class="btn" th:href="@{/admin/export/affectations.csv}">Exporter les affectations (CSV)</a>
+            <a class="btn" th:href="@{/admin/export/resultats.csv}">Exporter les résultats (CSV)</a>
+        </p>
+    </div>
+
+    <div class="charts">
+        <div class="card"><h3>Répartition des mentions</h3><canvas id="chartMentions"></canvas></div>
+        <div class="card"><h3>Charge d'encadrement</h3><canvas id="chartCharge"></canvas></div>
+        <div class="card"><h3>PFE par entreprise</h3><canvas id="chartEntreprises"></canvas></div>
+    </div>
+</div>
+
+<script th:src="@{/js/chart.umd.js}"></script>
+<script th:inline="javascript">
+    const mentionLabels = /*[[${mentionLabels}]]*/ [];
+    const mentionValeurs = /*[[${mentionValeurs}]]*/ [];
+    const chargeNoms = /*[[${chargeNoms}]]*/ [];
+    const chargeEncadres = /*[[${chargeEncadres}]]*/ [];
+    const chargeQuotas = /*[[${chargeQuotas}]]*/ [];
+    const entLabels = /*[[${entrepriseLabels}]]*/ [];
+    const entValeurs = /*[[${entrepriseValeurs}]]*/ [];
+
+    new Chart(document.getElementById('chartMentions'), {
+        type: 'doughnut',
+        data: { labels: mentionLabels, datasets: [{ data: mentionValeurs }] }
+    });
+    new Chart(document.getElementById('chartCharge'), {
+        type: 'bar',
+        data: { labels: chargeNoms, datasets: [
+                { label: 'Encadrés', data: chargeEncadres },
+                { label: 'Quota', data: chargeQuotas } ] },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    new Chart(document.getElementById('chartEntreprises'), {
+        type: 'bar',
+        data: { labels: entLabels, datasets: [{ label: 'PFE', data: entValeurs }] },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+</script>
 </body>
 </html>

@@ -1,10 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sujets')}"></head>
 <body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Sujets de PFE</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
 
+    <form th:action="@{/admin/sujets}" method="get" class="filters">
+        <div><label>Statut</label>
+            <select name="statut">
+                <option value="">Tous</option>
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.label}" th:selected="${s == statut}"></option>
+            </select></div>
+        <div><label>Filière</label><input type="text" name="filiere" th:value="${filiere}" /></div>
+        <div><label>Entreprise</label><input type="text" name="entreprise" th:value="${entreprise}" /></div>
+        <div><label>Encadrant</label><input type="text" name="encadrant" th:value="${encadrant}" /></div>
+        <div><label>Année univ.</label><input type="text" name="annee" th:value="${annee}" placeholder="2026/2027" /></div>
+        <th:block th:replace="~{fragments/layout :: tri}"></th:block>
+        <div><button type="submit">Filtrer</button></div>
+    </form>
+
+    <p class="muted"><span th:text="${page.totalElements}">0</span> résultat(s)</p>
+    <table>
+        <tr><th>Titre</th><th>Étudiant(s)</th><th>Entreprise</th><th>Année</th><th>Encadrant</th><th>Statut</th><th>Action</th></tr>
+        <tr th:each="s : ${page.content}">
+            <td><strong th:text="${s.titre}"></strong><br><span class="muted" th:text="${s.technologies}"></span></td>
+            <td>
+                <span th:text="${s.etudiantsNoms}"></span><br>
+                <span class="muted" th:text="${s.etudiant.filiere}"></span>
+                <span class="muted" th:if="${s.etudiant2 != null && !s.binomeConfirme}">(binôme non confirmé)</span>
+            </td>
+            <td th:text="${s.entreprise}"></td>
+            <td th:text="${s.anneeUniversitaire}"></td>
+            <td th:text="${s.encadrant != null ? s.encadrant.nom : '-'}"></td>
+            <td><span class="badge" th:text="${s.statut.label}"></span></td>
+            <td>
+                <form th:if="${s.statut.name() == 'DEPOSE'}" th:action="@{/admin/sujets/{id}/valider(id=${s.id})}" method="post">
+                    <button class="small" type="submit">Valider</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${page.empty}"><td colspan="7">Aucun sujet.</td></tr>
+    </table>
+    <div th:replace="~{fragments/layout :: pagination(${page}, '/admin/sujets', ${qs})}"></div>
+</div>
 </body>
 </html>

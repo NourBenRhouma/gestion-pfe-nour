@@ -1,10 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Soutenances')}"></head>
 <body>
-
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+<div class="container">
+    <h2>Soutenances</h2>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <p><a class="btn" th:href="@{/admin/soutenances/nouveau}">+ Planifier une soutenance</a></p>
+    <table>
+        <tr><th>Date</th><th>Heure</th><th>Salle</th><th>Sujet</th><th>Étudiant(s)</th><th>Jury</th><th>Résultat</th><th>Action</th></tr>
+        <tr th:each="s : ${soutenances}">
+            <td th:text="${s.date}"></td>
+            <td th:text="${s.heure}"></td>
+            <td th:text="${s.salle}"></td>
+            <td th:text="${s.sujet.titre}"></td>
+            <td th:text="${s.sujet.etudiantsNoms}"></td>
+            <td>
+                Encadrant : <span th:text="${s.encadrant.nom}"></span><br>
+                Président : <span th:text="${s.president.nom}"></span><br>
+                Rapporteur : <span th:text="${s.rapporteur.nom}"></span>
+                <th:block th:if="${s.autreMembre != null}"><br>Membre : <span th:text="${s.autreMembre.nom}"></span></th:block>
+            </td>
+            <td>
+                <span th:if="${s.note != null}" th:text="${s.note + ' / 20 - ' + s.mention}"></span>
+                <span th:if="${s.note == null}" class="muted">Non saisi</span>
+            </td>
+            <td>
+                <a th:if="${s.note == null}" class="btn small" th:href="@{/admin/soutenances/{id}/saisir(id=${s.id})}">Saisir le résultat</a>
+                <a th:if="${s.note != null}" th:href="@{/soutenances/{id}/resultat(id=${s.id})}">Voir</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(soutenances)}"><td colspan="8">Aucune soutenance planifiée.</td></tr>
+    </table>
+</div>
 </body>
 </html>
